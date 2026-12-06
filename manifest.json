@@ -1,0 +1,30 @@
+{
+  "name": "이문열 삼국지 (전 10권) 인물 관계 마인드맵 & 13주 역사 형세도",
+  "short_name": "이문열 삼국지",
+  "description": "이문열 평역 삼국지 전 10권의 시대별(1~4기) 인물 관계 트리 마인드맵과 후한·삼국 13주 역사 형세도 인터랙티브 웹앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#334155",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

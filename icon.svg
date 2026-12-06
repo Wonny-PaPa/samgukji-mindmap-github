@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#243447"/>
+  <!-- Crossed Halberds (方天畫戟) -->
+  <g stroke="#d4a359" stroke-width="14" stroke-linecap="round">
+    <line x1="120" y1="392" x2="388" y2="124"/>
+    <line x1="392" y1="392" x2="124" y2="124"/>
+  </g>
+  <!-- Halberd Blades -->
+  <path d="M 388,124 L 418,94 L 398,148 Q 382,162 365,152 Z" fill="#d4a359"/>
+  <path d="M 124,124 L 94,94 L 114,148 Q 130,162 147,152 Z" fill="#d4a359"/>
+  <!-- Red Tassel & Wraps -->
+  <path d="M 256,142 Q 250,92 288,88 Q 315,92 318,125 Q 325,148 348,154 Q 312,165 288,144 Z" fill="#b91c1c"/>
+  <!-- Bronze General Helmet (투구) -->
+  <path d="M 196,245 C 196,175 316,175 316,245 L 334,295 L 306,312 L 292,265 L 220,265 L 206,312 L 178,295 Z" fill="#d4a359" stroke="#1e293b" stroke-width="4"/>
+  <path d="M 216,255 C 216,215 296,215 296,255 L 288,282 L 256,268 L 224,282 Z" fill="#7f1d1d"/>
+  <rect x="249" y="150" width="14" height="68" rx="6" fill="#e5b869"/>
+  <!-- Traditional Red Seal Stamp (三國) -->
+  <rect x="210" y="342" width="92" height="92" rx="14" fill="#b91c1c" stroke="#f87171" stroke-width="3"/>
+  <text x="256" y="383" text-anchor="middle" font-family="serif" font-size="34" font-weight="900" fill="#fef2f2">三國</text>
+  <text x="256" y="418" text-anchor="middle" font-family="serif" font-size="26" font-weight="900" fill="#fef2f2">演義</text>
+</svg>
