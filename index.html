@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta name="theme-color" content="#334155">
+<meta name="theme-color" content="#1e293b">
 <meta name="description" content="이문열 평역 삼국지(전 10권) 시대별 인물 관계 인터랙티브 마인드맵 및 13주 역사 형세도">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="이문열 삼국지">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-<title>이문열 삼국지 (전 10권) 인물 관계 마인드맵 & 13주 역사 형세도</title>
+<title>이문열 삼국지 (전 10권) 마인드맵 & 13주 형세도</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -48,68 +48,26 @@
     overscroll-behavior: none;
   }
 
-  /* Top Navigation Bar - Touch Friendly & Horizontally Scrollable on Narrow Screens */
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    padding: calc(8px + var(--safe-top)) 14px 8px 14px;
-    border-bottom: 1px solid var(--border);
+  /* ===== COMPACT HEADER (2 slim rows max on mobile, 1 row on desktop) ===== */
+  .header-shell {
     background: #ffffff;
-    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-top: var(--safe-top);
     z-index: 20;
     flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
   }
-  .legend {
+  .top-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
     gap: 6px;
-    font-size: 0.84rem;
-    font-weight: 700;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding-bottom: 2px;
-  }
-  .legend::-webkit-scrollbar { display: none; }
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    padding: 7px 12px;
-    min-height: 36px;
-    border-radius: 999px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.15s;
-  }
-  .legend-item:active { transform: scale(0.97); }
-  .legend-item.active-era {
-    background: #eef4ff;
-    border-color: #93c5fd;
-    color: #1d4ed8;
-  }
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
-  }
-  .controls-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
   }
   .view-toggle {
     display: inline-flex;
     background: #f1f5f9;
-    padding: 3px;
+    padding: 2px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
     flex-shrink: 0;
@@ -117,52 +75,53 @@
   .view-btn {
     border: none;
     background: transparent;
-    padding: 6px 13px;
-    min-height: 34px;
+    padding: 5px 11px;
+    min-height: 30px;
     border-radius: 999px;
-    font-size: 0.83rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 800;
     color: #475569;
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.15s;
   }
   .view-btn.active {
-    background: #334155;
+    background: #1e293b;
     color: #ffffff;
   }
+
   .search-wrap {
     position: relative;
     display: flex;
     align-items: center;
     flex: 1;
-    min-width: 160px;
+    min-width: 110px;
+    max-width: 280px;
   }
   .search-input {
-    padding: 7px 30px 7px 13px;
+    padding: 4px 26px 4px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
-    font-size: 15px; /* >=15px prevents iOS Safari auto-zoom on focus */
-    width: 225px;
-    min-height: 38px;
+    font-size: 14px;
+    width: 100%;
+    height: 32px;
     outline: none;
     background: #f8fafc;
   }
   .search-input:focus {
     border-color: #5b8def;
     background: #ffffff;
-    box-shadow: 0 0 0 2px rgba(91,141,239,0.18);
   }
   .search-clear {
     position: absolute;
-    right: 8px;
-    width: 22px;
-    height: 22px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
     border: none;
     border-radius: 50%;
     background: #cbd5e1;
     color: #334155;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     display: none;
     align-items: center;
@@ -170,19 +129,80 @@
     cursor: pointer;
   }
 
-  /* Workspace Layout */
+  .info-open-btn {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* Single-line Horizontal Scrollable Era Bar (NEVER wraps vertically!) */
+  .era-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 7px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .era-strip::-webkit-scrollbar { display: none; }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px 10px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .legend-item.active-era {
+    background: #eef4ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* ===== MAIN WORKSPACE (Takes 100% remaining viewport height) ===== */
   .workspace {
     display: flex;
     flex: 1;
     position: relative;
     overflow: hidden;
+    min-height: 0;
   }
   #canvasWrap {
     flex: 1;
     position: relative;
     background: #fcfcfd;
     overflow: hidden;
-    touch-action: none; /* Enables custom 1-finger pan & 2-finger pinch zoom */
+    touch-action: none;
     cursor: grab;
   }
   #canvasWrap:active { cursor: grabbing; }
@@ -194,10 +214,10 @@
   .link {
     fill: none;
     stroke: #cbd5e1;
-    stroke-width: 1.6px;
+    stroke-width: 1.5px;
   }
   .link-label {
-    font-size: 11px;
+    font-size: 10.5px;
     fill: #64748b;
     text-anchor: middle;
     pointer-events: none;
@@ -209,11 +229,11 @@
   }
   .node-group { cursor: pointer; }
   .node-circle {
-    stroke-width: 2.5px;
+    stroke-width: 2.4px;
     transition: transform 0.15s;
   }
   .node-plus {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     fill: #ffffff;
     text-anchor: middle;
@@ -221,7 +241,7 @@
     pointer-events: none;
   }
   .node-text {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     fill: #1e293b;
     dominant-baseline: central;
@@ -231,76 +251,46 @@
     stroke-linejoin: round;
   }
   .node-text.leaf-text { font-weight: 600; fill: #334155; }
-  .node-text.match-text { fill: #b45309; font-size: 15px; font-weight: 800; }
+  .node-text.match-text { fill: #b45309; font-size: 14.5px; font-weight: 800; }
 
-  /* Floating Zoom Controls (Larger touch targets >= 42px) */
+  /* Floating Zoom Controls */
   .zoom-controls {
     position: absolute;
-    right: 14px;
-    bottom: calc(16px + var(--safe-bottom));
+    right: 12px;
+    bottom: calc(12px + var(--safe-bottom));
     display: flex;
-    gap: 8px;
+    gap: 6px;
     z-index: 12;
   }
   .z-btn {
-    height: 42px;
-    min-width: 42px;
-    padding: 0 14px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 11px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.95);
     color: #1e293b;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(15,23,42,0.12);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.12);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.12s, background 0.15s;
   }
   .z-btn:active { transform: scale(0.95); background: #e2e8f0; }
 
-  /* Map View Container */
+  /* ===== MAP VIEW CONTAINER ===== */
   #mapView {
     display: none;
     flex: 1;
     flex-direction: column;
-    background: #e6f2f8;
+    background: #d8ecf8;
     overflow: hidden;
     position: relative;
   }
   .map-tabs {
-    display: flex;
-    gap: 8px;
-    padding: 8px 14px;
-    background: #ffffff;
-    border-bottom: 1px solid var(--border);
-    align-items: center;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex-shrink: 0;
-    z-index: 10;
-  }
-  .map-tabs::-webkit-scrollbar { display: none; }
-  .map-tab-btn {
-    padding: 7px 13px;
-    min-height: 36px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #334155;
-    font-size: 0.82rem;
-    font-weight: 700;
-    white-space: nowrap;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .map-tab-btn.active {
-    background: #334155;
-    color: #ffffff;
-    border-color: #334155;
+    display: none; /* Top era-strip already switches 1~4기 cleanly on both views! */
   }
   .map-stage {
     flex: 1;
@@ -312,7 +302,7 @@
     width: 100%;
     height: 100%;
     position: relative;
-    touch-action: none; /* Custom pinch-to-zoom & pan */
+    touch-action: none;
     cursor: grab;
   }
   .map-canvas-wrap:active { cursor: grabbing; }
@@ -325,36 +315,35 @@
   /* Collapsible Faction Legend Card (Top-Left) */
   .map-legend-box {
     position: absolute;
-    left: 12px;
-    top: 12px;
-    background: rgba(255, 255, 255, 0.96);
+    left: 10px;
+    top: 10px;
+    background: rgba(255, 255, 255, 0.95);
     border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 9px 11px;
-    font-size: 0.8rem;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.1);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.1);
     z-index: 11;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    min-width: 205px;
-    max-width: calc(100vw - 24px);
+    min-width: 165px;
+    max-width: calc(100vw - 20px);
   }
   .legend-header-hint {
     font-size: 0.74rem;
-    color: #475569;
+    color: #334155;
     font-weight: 800;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     cursor: pointer;
-    padding: 2px 4px;
   }
   .legend-items-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     margin-top: 3px;
   }
   .map-legend-box.legend-collapsed .legend-items-list {
@@ -363,27 +352,24 @@
   .map-legend-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     font-weight: 700;
     color: #1e293b;
-    padding: 6px 8px;
-    min-height: 34px;
-    border-radius: 8px;
+    padding: 5px 7px;
+    min-height: 30px;
+    border-radius: 7px;
     border: 1.5px solid transparent;
     cursor: pointer;
-    transition: all 0.15s;
   }
-  .map-legend-row:active { background: #e2e8f0; }
   .map-legend-row.selected-faction {
     background: #fef9c3;
     border-color: #eab308;
-    box-shadow: 0 1px 4px rgba(234,179,8,0.2);
   }
   .swatch {
-    width: 15px;
-    height: 15px;
-    border-radius: 4px;
-    border: 1px solid rgba(15,23,42,0.18);
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(15,23,42,0.2);
     flex-shrink: 0;
   }
   .reset-filter-link {
@@ -396,64 +382,55 @@
   .map-note-bar {
     position: absolute;
     left: 12px;
-    bottom: calc(16px + var(--safe-bottom));
-    background: rgba(51, 65, 85, 0.88);
+    bottom: calc(12px + var(--safe-bottom));
+    background: rgba(51, 65, 85, 0.86);
     color: #f8fafc;
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 8px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     z-index: 10;
-    max-width: calc(100% - 210px);
   }
-  .prov-shape { cursor: pointer; transition: opacity 0.2s, filter 0.15s; }
+  .prov-shape { cursor: pointer; transition: opacity 0.2s; }
   .city-marker, .battle-callout { cursor: pointer; }
 
-  /* Desktop Right Detail Drawer */
+  /* ===== DETAIL DRAWER: Right Sidebar on Desktop, Slide-Up Modal Sheet on Mobile/Tablet ===== */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 29;
+  }
+  .drawer-backdrop.visible {
+    display: block;
+  }
   .detail-card {
-    width: 350px;
+    width: 340px;
     background: #ffffff;
     border-left: 1px solid var(--border);
-    padding: 18px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     overflow-y: auto;
     user-select: text;
-    z-index: 25;
+    z-index: 30;
   }
-  .sheet-handle-bar {
+  .sheet-header-bar {
     display: none;
   }
   .detail-content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  /* Tablet Portrait & Mobile Responsive Bottom Sheet (< 960px) */
-  @media (max-width: 960px) {
-    .topbar {
-      padding: calc(6px + var(--safe-top)) 10px 6px 10px;
-      gap: 6px;
-    }
-    .legend {
-      width: 100%;
-      order: 2;
-    }
-    .controls-right {
-      width: 100%;
-      order: 1;
-      justify-content: space-between;
-    }
-    .search-input {
-      width: 100%;
+  @media (max-width: 900px) {
+    .info-open-btn {
+      display: inline-flex;
     }
     .map-note-bar {
-      display: none; /* Save canvas space on mobile/tablet */
-    }
-    .zoom-controls {
-      bottom: calc(64px + var(--safe-bottom));
-      right: 12px;
+      display: none;
     }
     .detail-card {
       position: fixed;
@@ -461,54 +438,43 @@
       right: 0;
       bottom: 0;
       width: 100%;
-      height: 52dvh;
-      max-height: 440px;
+      max-height: 62dvh;
       border-left: none;
       border-top: 1px solid #cbd5e1;
       border-radius: 18px 18px 0 0;
-      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
-      padding: 0 16px calc(16px + var(--safe-bottom)) 16px;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.2);
+      padding: 0 16px calc(18px + var(--safe-bottom)) 16px;
+      transform: translateY(105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .detail-card.drawer-open {
       transform: translateY(0);
     }
-    .detail-card.sheet-minimized {
-      transform: translateY(calc(100% - (48px + var(--safe-bottom))));
-      overflow: hidden;
-    }
-    .sheet-handle-bar {
+    .sheet-header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 48px;
-      padding: 8px 4px;
+      padding: 12px 2px 10px 2px;
       border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      flex-shrink: 0;
       position: sticky;
       top: 0;
       background: #ffffff;
       z-index: 2;
     }
-    .sheet-pill {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      margin: 0 auto 4px auto;
-    }
-    .sheet-bar-title {
+    .sheet-bar-label {
       font-size: 0.84rem;
       font-weight: 800;
-      color: #334155;
+      color: #475569;
     }
-    .sheet-toggle-btn {
+    .sheet-close-btn {
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
+      background: #f1f5f9;
+      color: #1e293b;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
     }
   }
 
@@ -516,19 +482,19 @@
     display: inline-block;
     padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     background: #eef4ff;
     color: #3b6fd8;
   }
   .detail-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 800;
     margin-top: 4px;
     color: #0f172a;
   }
   .detail-sub {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -539,13 +505,13 @@
     padding: 10px 12px;
   }
   .detail-box h4 {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--muted);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
   .detail-box p, .detail-box li {
-    font-size: 0.88rem;
-    line-height: 1.55;
+    font-size: 0.87rem;
+    line-height: 1.5;
     color: #1e293b;
   }
   .detail-box ul {
@@ -555,42 +521,39 @@
   .jump-map-btn {
     margin-top: 8px;
     width: 100%;
-    min-height: 40px;
-    padding: 9px 12px;
+    min-height: 38px;
+    padding: 8px 12px;
     border-radius: 8px;
     border: 1px solid #93c5fd;
     background: #eff6ff;
     color: #1d4ed8;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s;
-  }
-  .jump-map-btn:active {
-    background: #dbeafe;
   }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="legend">
-    <span class="legend-item" id="eraBtn1" onclick="selectEraGlobal(1)"><i class="dot" style="background:#5b8def;"></i>1기 군웅할거 (1~3권)</span>
-    <span class="legend-item" id="eraBtn2" onclick="selectEraGlobal(2)"><i class="dot" style="background:#48b878;"></i>2기 천하삼분 (4~6권)</span>
-    <span class="legend-item" id="eraBtn3" onclick="selectEraGlobal(3)"><i class="dot" style="background:#d99b38;"></i>3기 삼국정립 (7~8권)</span>
-    <span class="legend-item" id="eraBtn4" onclick="selectEraGlobal(4)"><i class="dot" style="background:#9b6ef3;"></i>4기 북벌·통일 (9~10권)</span>
-  </div>
-  <div class="controls-right">
+<header class="header-shell">
+  <div class="top-row">
     <div class="view-toggle">
       <button class="view-btn active" id="btnTreeMode" onclick="switchMode('tree')">인물 마인드맵</button>
       <button class="view-btn" id="btnMapMode" onclick="switchMode('map')">13주 형세도</button>
     </div>
     <div class="search-wrap">
-      <input type="text" class="search-input" id="searchBox" placeholder="인물·주(州)·지명 검색..." oninput="onSearchInput(this.value)">
-      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" aria-label="검색어 지우기">✕</button>
+      <input type="text" class="search-input" id="searchBox" placeholder="인물·주(州) 검색..." oninput="onSearchInput(this.value)">
+      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" aria-label="지우기">✕</button>
     </div>
+    <button class="info-open-btn" type="button" onclick="openDrawerIfMobile(true)">상세 ▾</button>
   </div>
-</div>
+  <div class="era-strip">
+    <span class="legend-item" id="eraBtn1" onclick="selectEraGlobal(1)"><i class="dot" style="background:#5b8def;"></i>1기 군웅 (1~3권)</span>
+    <span class="legend-item" id="eraBtn2" onclick="selectEraGlobal(2)"><i class="dot" style="background:#48b878;"></i>2기 적벽·삼분 (4~6권)</span>
+    <span class="legend-item" id="eraBtn3" onclick="selectEraGlobal(3)"><i class="dot" style="background:#d99b38;"></i>3기 삼국정립 (7~8권)</span>
+    <span class="legend-item" id="eraBtn4" onclick="selectEraGlobal(4)"><i class="dot" style="background:#9b6ef3;"></i>4기 북벌·통일 (9~10권)</span>
+  </div>
+</header>
 
 <div class="workspace">
   <!-- Mode 1: Mindmap Tree -->
@@ -599,7 +562,7 @@
     <div class="zoom-controls">
       <button class="z-btn" onclick="zoomBy(1.25)" title="확대">+</button>
       <button class="z-btn" onclick="zoomBy(0.8)" title="축소">-</button>
-      <button class="z-btn" onclick="expandAllNodes()">전체 펼치기</button>
+      <button class="z-btn" onclick="expandAllNodes()">모두 펼치기</button>
       <button class="z-btn" onclick="resetView()">초기화</button>
     </div>
   </div>
@@ -607,17 +570,17 @@
   <!-- Mode 2: 13-Province Pastel Historical Map -->
   <div id="mapView">
     <div class="map-tabs">
-      <button class="map-tab-btn active" id="mTab1" onclick="renderGeoMap(1)">1기: 군웅할거 (1~3권)</button>
-      <button class="map-tab-btn" id="mTab2" onclick="renderGeoMap(2)">2기: 적벽·천하삼분 (4~6권)</button>
-      <button class="map-tab-btn" id="mTab3" onclick="renderGeoMap(3)">3기: 삼국 정립 (7~8권)</button>
-      <button class="map-tab-btn" id="mTab4" onclick="renderGeoMap(4)">4기: 북벌·통일 (9~10권)</button>
+      <button class="map-tab-btn active" id="mTab1" onclick="renderGeoMap(1)">1기</button>
+      <button class="map-tab-btn" id="mTab2" onclick="renderGeoMap(2)">2기</button>
+      <button class="map-tab-btn" id="mTab3" onclick="renderGeoMap(3)">3기</button>
+      <button class="map-tab-btn" id="mTab4" onclick="renderGeoMap(4)">4기</button>
     </div>
     <div class="map-stage">
       <div class="map-canvas-wrap" id="mapPanWrap">
         <svg id="geoMapSvg" viewBox="0 0 1060 680" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div class="map-legend-box" id="mapLegendBox"></div>
-      <div class="map-note-bar">좌측 상단 <strong>인물/세력 이름</strong>을 터치하면 영토·본거지가 화살표로 연결됩니다.</div>
+      <div class="map-note-bar">좌측 상단 <strong>인물/세력 이름</strong>을 클릭하면 영토와 본거지가 화살표로 연결됩니다.</div>
       <div class="zoom-controls">
         <button class="z-btn" onclick="mapZoomBy(1.25)" title="확대">+</button>
         <button class="z-btn" onclick="mapZoomBy(0.8)" title="축소">-</button>
@@ -626,27 +589,25 @@
     </div>
   </div>
 
-  <!-- Responsive Detail Drawer (Right Panel on Desktop, Collapsible Bottom Sheet on Mobile/Tablet) -->
-  <aside class="detail-card sheet-minimized" id="detailDrawer">
-    <div class="sheet-handle-bar" onclick="toggleMobileSheet()">
-      <div style="flex:1;">
-        <div class="sheet-pill"></div>
-        <div class="sheet-bar-title" id="sheetBarTitle">상세 정보 (노드·지명 터치 시 열림)</div>
-      </div>
-      <button class="sheet-toggle-btn" id="sheetToggleBtn" type="button">펼치기 ▲</button>
+  <!-- Backdrop & Slide-up Sheet for Mobile/Tablet -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeMobileDrawer()"></div>
+  <aside class="detail-card" id="detailDrawer">
+    <div class="sheet-header-bar">
+      <span class="sheet-bar-label">인물 · 지역 상세 정보</span>
+      <button class="sheet-close-btn" type="button" onclick="closeMobileDrawer()">닫기 ✕</button>
     </div>
     <div class="detail-content" id="detailPanel">
       <div>
-        <span class="badge">이문열 삼국지 (전 10권) 모바일·태블릿 최적화</span>
+        <span class="badge">이문열 삼국지 (전 10권)</span>
         <div class="detail-title">인물 마인드맵 & 13주 역사 형세도</div>
-        <div class="detail-sub">한 손가락 드래그로 이동, 두 손가락 핀치로 확대/축소할 수 있습니다.</div>
+        <div class="detail-sub">원형 노드(+)를 터치하면 하위 인물들이 펼쳐지고, 상세 설명이 열립니다.</div>
       </div>
       <div class="detail-box">
-        <h4>모바일·태블릿 사용 안내</h4>
+        <h4>모바일 제스처 안내</h4>
         <ul>
-          <li><strong>인물·도시 터치:</strong> 노드나 지도 위 지명을 터치하면 하단 상세 시트가 자동으로 올라옵니다.</li>
-          <li><strong>하단 시트 접기:</strong> 상세 시트 상단 바를 터치하면 아래로 접혀 화면을 넓게 쓸 수 있습니다.</li>
-          <li><strong>범례 접기/펼치기:</strong> 지도 좌측 상단의 세력 범례 제목을 터치하면 범례를 접거나 펼칠 수 있습니다.</li>
+          <li><strong>이동:</strong> 한 손가락 드래그</li>
+          <li><strong>확대/축소:</strong> 두 손가락 핀치 줌 또는 우측 하단 <code>+ / -</code> 버튼</li>
+          <li><strong>시대 전환:</strong> 상단 1기~4기 칩을 좌우로 밀어 선택</li>
         </ul>
       </div>
     </div>
@@ -1406,7 +1367,8 @@ function renderGeoMap(eraNum) {
 }
 
 function showMapDetail(title, sub, desc) {
-  openMobileSheet();
+  openDrawerIfMobile();
+  openDrawerIfMobile();
   const panel = document.getElementById("detailPanel");
   panel.innerHTML = `
     <div>
@@ -1423,14 +1385,16 @@ function showMapDetail(title, sub, desc) {
 
 
 
-// Update legend rendering to include collapsible header for small screens
+
+
+// Override legend box rendering for compact collapsible mobile behavior
 const _origRenderGeoMap = renderGeoMap;
 renderGeoMap = function(eraNum) {
   _origRenderGeoMap(eraNum);
   const theme = ERA_THEMES[eraNum];
   const activeFaction = theme.factions.find(f => f.id === selectedFactionId) || null;
   const legendBox = document.getElementById("mapLegendBox");
-  const isSmall = window.innerWidth <= 640;
+  const isSmall = window.innerWidth <= 768;
   if (isSmall && !activeFaction) {
     legendBox.classList.add("legend-collapsed");
   } else {
@@ -1457,24 +1421,18 @@ function toggleLegendCollapse(e) {
   document.getElementById("mapLegendBox").classList.toggle("legend-collapsed");
 }
 
-// Mobile & Tablet Bottom Sheet Controls
-function openMobileSheet() {
-  const drawer = document.getElementById("detailDrawer");
-  if (!drawer) return;
-  drawer.classList.remove("sheet-minimized");
-  const btn = document.getElementById("sheetToggleBtn");
-  if (btn) btn.textContent = "접기 ▼";
-  const titleEl = document.querySelector("#detailPanel .detail-title");
-  const barTitle = document.getElementById("sheetBarTitle");
-  if (titleEl && barTitle) barTitle.textContent = titleEl.textContent;
+// Slide-up Modal Drawer on Mobile/Tablet (stays completely hidden until user taps a node/city/battle or '상세' button)
+let isInitialBoot = true;
+function openDrawerIfMobile(forceOpen = false) {
+  if (window.innerWidth > 900) return;
+  if (isInitialBoot && !forceOpen) return;
+  document.getElementById("detailDrawer").classList.add("drawer-open");
+  document.getElementById("drawerBackdrop").classList.add("visible");
 }
 
-function toggleMobileSheet() {
-  const drawer = document.getElementById("detailDrawer");
-  if (!drawer) return;
-  const isMin = drawer.classList.toggle("sheet-minimized");
-  const btn = document.getElementById("sheetToggleBtn");
-  if (btn) btn.textContent = isMin ? "펼치기 ▲" : "접기 ▼";
+function closeMobileDrawer() {
+  document.getElementById("detailDrawer").classList.remove("drawer-open");
+  document.getElementById("drawerBackdrop").classList.remove("visible");
 }
 
 function onSearchInput(val) {
@@ -1489,18 +1447,16 @@ function clearSearch() {
   onSearchInput("");
 }
 
-// Unified Touch (1-finger Pan + 2-finger Pinch-to-Zoom) & Mouse Pan/Zoom Helper
+// Unified 1-Finger Pan & 2-Finger Pinch-to-Zoom
 function attachPanZoom(containerEl, getTransform, setTransform, applyTransformFn, minK, maxK, ignoreSelector) {
   const pointers = new Map();
   let lastCenter = null;
   let lastDist = null;
-  let movedDistance = 0;
 
   containerEl.addEventListener("pointerdown", (e) => {
     if (e.target.closest(ignoreSelector)) return;
     containerEl.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    movedDistance = 0;
 
     if (pointers.size === 1) {
       lastCenter = { x: e.clientX, y: e.clientY };
@@ -1514,8 +1470,6 @@ function attachPanZoom(containerEl, getTransform, setTransform, applyTransformFn
 
   containerEl.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    movedDistance += Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     const t = getTransform();
@@ -1525,7 +1479,7 @@ function attachPanZoom(containerEl, getTransform, setTransform, applyTransformFn
       const dx = e.clientX - lastCenter.x;
       const dy = e.clientY - lastCenter.y;
       setTransform({ x: t.x + dx, y: t.y + dy, k: t.k });
-      lastCenter = { x: e.clientX, y: e.clientY });
+      lastCenter = { x: e.clientX, y: e.clientY };
       applyTransformFn();
     } else if (pointers.size === 2) {
       const pts = Array.from(pointers.values());
@@ -1582,7 +1536,6 @@ function attachPanZoom(containerEl, getTransform, setTransform, applyTransformFn
   }, { passive: false });
 }
 
-// Attach touch/mouse pan & pinch-zoom to Mindmap
 const treeWrap = document.getElementById("canvasWrap");
 attachPanZoom(
   treeWrap,
@@ -1596,7 +1549,6 @@ attachPanZoom(
   ".node-group, .zoom-controls"
 );
 
-// Attach touch/mouse pan & pinch-zoom to Historical Map
 const mapPanEl = document.getElementById("mapPanWrap");
 attachPanZoom(
   mapPanEl,
@@ -1637,11 +1589,11 @@ function mapZoomBy(factor) {
 function getInitialTreeTransform() {
   const rect = treeWrap.getBoundingClientRect();
   const isMobile = window.innerWidth <= 640;
-  const isTablet = window.innerWidth > 640 && window.innerWidth <= 960;
+  const isTablet = window.innerWidth > 640 && window.innerWidth <= 900;
   return {
-    x: isMobile ? 145 : (isTablet ? 185 : 210),
+    x: isMobile ? 115 : (isTablet ? 165 : 210),
     y: rect.height / 2,
-    k: isMobile ? 0.68 : (isTablet ? 0.82 : 0.92)
+    k: isMobile ? 0.62 : (isTablet ? 0.80 : 0.92)
   };
 }
 
@@ -1682,7 +1634,11 @@ function focusEra(eraNum) {
       (e.children || []).forEach(f => {
         if (f._children) { f.children = f._children; f._children = null; }
       });
+      // On mobile, selecting an era tab updates the canvas cleanly without covering it with a popup
+      const prevBoot = isInitialBoot;
+      if (window.innerWidth <= 900) isInitialBoot = true;
       showDetail(e);
+      isInitialBoot = prevBoot;
     } else {
       if (e.children) { e._children = e.children; e.children = null; }
     }
@@ -1713,13 +1669,19 @@ function searchNode(q) {
     return hasMatchInSubtree;
   }
   searchRec(treeData);
-  if (firstMatch) showDetail(firstMatch);
+  if (firstMatch) {
+    const prevBoot = isInitialBoot;
+    if (window.innerWidth <= 900) isInitialBoot = true;
+    showDetail(firstMatch);
+    isInitialBoot = prevBoot;
+  }
   update();
 }
 
 window.addEventListener("load", () => {
   transform = getInitialTreeTransform();
   update();
+  setTimeout(() => { isInitialBoot = false; }, 100);
 });
 
 window.addEventListener("resize", () => {
