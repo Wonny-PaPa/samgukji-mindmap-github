@@ -2,12 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <meta name="theme-color" content="#334155">
 <meta name="description" content="이문열 평역 삼국지(전 10권) 시대별 인물 관계 인터랙티브 마인드맵 및 13주 역사 형세도">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="이문열 삼국지 지도">
+<meta name="apple-mobile-web-app-title" content="이문열 삼국지">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -24,63 +25,86 @@
     --era2: #48b878;
     --era3: #d99b38;
     --era4: #9b6ef3;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg);
     color: var(--text);
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     user-select: none;
+    overscroll-behavior: none;
   }
+
+  /* Top Navigation Bar - Touch Friendly & Horizontally Scrollable on Narrow Screens */
   .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 16px;
+    padding: calc(8px + var(--safe-top)) 14px 8px 14px;
     border-bottom: 1px solid var(--border);
     background: #ffffff;
     gap: 8px;
-    z-index: 10;
+    z-index: 20;
+    flex-shrink: 0;
   }
   .legend {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 700;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px;
   }
+  .legend::-webkit-scrollbar { display: none; }
   .legend-item {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    padding: 5px 11px;
+    padding: 7px 12px;
+    min-height: 36px;
     border-radius: 999px;
-    border: 1px solid transparent;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s;
   }
-  .legend-item:hover { background: #f1f5f9; }
+  .legend-item:active { transform: scale(0.97); }
   .legend-item.active-era {
     background: #eef4ff;
-    border-color: #bfdbfe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
   }
   .dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     display: inline-block;
+    flex-shrink: 0;
   }
   .controls-right {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .view-toggle {
     display: inline-flex;
@@ -88,34 +112,65 @@
     padding: 3px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
+    flex-shrink: 0;
   }
   .view-btn {
     border: none;
     background: transparent;
-    padding: 4px 12px;
+    padding: 6px 13px;
+    min-height: 34px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.83rem;
     font-weight: 700;
     color: #475569;
     cursor: pointer;
+    white-space: nowrap;
     transition: all 0.15s;
   }
   .view-btn.active {
     background: #334155;
     color: #ffffff;
   }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 160px;
+  }
   .search-input {
-    padding: 5px 13px;
+    padding: 7px 30px 7px 13px;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
-    font-size: 0.84rem;
+    font-size: 15px; /* >=15px prevents iOS Safari auto-zoom on focus */
     width: 225px;
+    min-height: 38px;
     outline: none;
+    background: #f8fafc;
   }
   .search-input:focus {
     border-color: #5b8def;
+    background: #ffffff;
     box-shadow: 0 0 0 2px rgba(91,141,239,0.18);
   }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Workspace Layout */
   .workspace {
     display: flex;
     flex: 1;
@@ -127,6 +182,7 @@
     position: relative;
     background: #fcfcfd;
     overflow: hidden;
+    touch-action: none; /* Enables custom 1-finger pan & 2-finger pinch zoom */
     cursor: grab;
   }
   #canvasWrap:active { cursor: grabbing; }
@@ -138,7 +194,7 @@
   .link {
     fill: none;
     stroke: #cbd5e1;
-    stroke-width: 1.5px;
+    stroke-width: 1.6px;
   }
   .link-label {
     font-size: 11px;
@@ -153,20 +209,19 @@
   }
   .node-group { cursor: pointer; }
   .node-circle {
-    stroke-width: 2.3px;
+    stroke-width: 2.5px;
     transition: transform 0.15s;
   }
-  .node-group:hover .node-circle { transform: scale(1.2); }
   .node-plus {
-    font-size: 12.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
     fill: #ffffff;
     text-anchor: middle;
     dominant-baseline: central;
     pointer-events: none;
   }
   .node-text {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
     fill: #1e293b;
     dominant-baseline: central;
@@ -176,36 +231,37 @@
     stroke-linejoin: round;
   }
   .node-text.leaf-text { font-weight: 600; fill: #334155; }
-  .node-text.match-text { fill: #b45309; font-size: 14.5px; font-weight: 800; }
+  .node-text.match-text { fill: #b45309; font-size: 15px; font-weight: 800; }
 
+  /* Floating Zoom Controls (Larger touch targets >= 42px) */
   .zoom-controls {
     position: absolute;
-    right: 20px;
-    bottom: 20px;
+    right: 14px;
+    bottom: calc(16px + var(--safe-bottom));
     display: flex;
-    gap: 7px;
-    z-index: 5;
+    gap: 8px;
+    z-index: 12;
   }
   .z-btn {
-    height: 36px;
-    min-width: 36px;
-    padding: 0 12px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0 14px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.96);
     color: #1e293b;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    box-shadow: 0 3px 10px rgba(15,23,42,0.12);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.15s;
+    transition: transform 0.12s, background 0.15s;
   }
-  .z-btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+  .z-btn:active { transform: scale(0.95); background: #e2e8f0; }
 
-  /* Map View Container - Soft Pastel Palette */
+  /* Map View Container */
   #mapView {
     display: none;
     flex: 1;
@@ -216,26 +272,31 @@
   }
   .map-tabs {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
-    padding: 10px 18px;
+    padding: 8px 14px;
     background: #ffffff;
     border-bottom: 1px solid var(--border);
     align-items: center;
-    z-index: 5;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    z-index: 10;
   }
+  .map-tabs::-webkit-scrollbar { display: none; }
   .map-tab-btn {
-    padding: 6px 13px;
+    padding: 7px 13px;
+    min-height: 36px;
     border-radius: 8px;
     border: 1px solid #cbd5e1;
     background: #f8fafc;
     color: #334155;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .map-tab-btn:hover { background: #eef2f6; }
   .map-tab-btn.active {
     background: #334155;
     color: #ffffff;
@@ -251,6 +312,7 @@
     width: 100%;
     height: 100%;
     position: relative;
+    touch-action: none; /* Custom pinch-to-zoom & pan */
     cursor: grab;
   }
   .map-canvas-wrap:active { cursor: grabbing; }
@@ -259,31 +321,44 @@
     height: 100%;
     display: block;
   }
-  /* Interactive Faction Legend Card (Top-Left) */
+
+  /* Collapsible Faction Legend Card (Top-Left) */
   .map-legend-box {
     position: absolute;
-    left: 16px;
-    top: 14px;
+    left: 12px;
+    top: 12px;
     background: rgba(255, 255, 255, 0.96);
     border: 1px solid #cbd5e1;
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 9px 11px;
     font-size: 0.8rem;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.08);
-    z-index: 6;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.1);
+    z-index: 11;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    min-width: 215px;
+    gap: 4px;
+    min-width: 205px;
+    max-width: calc(100vw - 24px);
   }
   .legend-header-hint {
-    font-size: 0.72rem;
-    color: #64748b;
-    font-weight: 700;
-    margin-bottom: 2px;
+    font-size: 0.74rem;
+    color: #475569;
+    font-weight: 800;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .legend-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .map-legend-box.legend-collapsed .legend-items-list {
+    display: none;
   }
   .map-legend-row {
     display: flex;
@@ -291,15 +366,14 @@
     gap: 8px;
     font-weight: 700;
     color: #1e293b;
-    padding: 5px 8px;
+    padding: 6px 8px;
+    min-height: 34px;
     border-radius: 8px;
     border: 1.5px solid transparent;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .map-legend-row:hover {
-    background: #f1f5f9;
-  }
+  .map-legend-row:active { background: #e2e8f0; }
   .map-legend-row.selected-faction {
     background: #fef9c3;
     border-color: #eab308;
@@ -321,27 +395,20 @@
   }
   .map-note-bar {
     position: absolute;
-    left: 16px;
-    bottom: 14px;
+    left: 12px;
+    bottom: calc(16px + var(--safe-bottom));
     background: rgba(51, 65, 85, 0.88);
     color: #f8fafc;
-    padding: 6px 13px;
+    padding: 6px 12px;
     border-radius: 8px;
-    font-size: 0.76rem;
-    z-index: 5;
+    font-size: 0.75rem;
+    z-index: 10;
+    max-width: calc(100% - 210px);
   }
-  .prov-shape {
-    cursor: pointer;
-    transition: opacity 0.2s, filter 0.15s;
-  }
-  .prov-shape:hover {
-    filter: brightness(0.97);
-  }
+  .prov-shape { cursor: pointer; transition: opacity 0.2s, filter 0.15s; }
   .city-marker, .battle-callout { cursor: pointer; }
-  .city-marker:hover circle.pin { r: 7.5; }
-  .battle-callout:hover rect { filter: brightness(1.06); }
 
-  /* Right Detail Drawer */
+  /* Desktop Right Detail Drawer */
   .detail-card {
     width: 350px;
     background: #ffffff;
@@ -352,16 +419,99 @@
     gap: 12px;
     overflow-y: auto;
     user-select: text;
+    z-index: 25;
   }
-  @media (max-width: 900px) {
-    .workspace { flex-direction: column; }
-    .detail-card {
+  .sheet-handle-bar {
+    display: none;
+  }
+  .detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Tablet Portrait & Mobile Responsive Bottom Sheet (< 960px) */
+  @media (max-width: 960px) {
+    .topbar {
+      padding: calc(6px + var(--safe-top)) 10px 6px 10px;
+      gap: 6px;
+    }
+    .legend {
       width: 100%;
-      height: 220px;
+      order: 2;
+    }
+    .controls-right {
+      width: 100%;
+      order: 1;
+      justify-content: space-between;
+    }
+    .search-input {
+      width: 100%;
+    }
+    .map-note-bar {
+      display: none; /* Save canvas space on mobile/tablet */
+    }
+    .zoom-controls {
+      bottom: calc(64px + var(--safe-bottom));
+      right: 12px;
+    }
+    .detail-card {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 52dvh;
+      max-height: 440px;
       border-left: none;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #cbd5e1;
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+      padding: 0 16px calc(16px + var(--safe-bottom)) 16px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(0);
+    }
+    .detail-card.sheet-minimized {
+      transform: translateY(calc(100% - (48px + var(--safe-bottom))));
+      overflow: hidden;
+    }
+    .sheet-handle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 8px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 2;
+    }
+    .sheet-pill {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto 4px auto;
+    }
+    .sheet-bar-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .sheet-toggle-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
   }
+
   .badge {
     display: inline-block;
     padding: 3px 9px;
@@ -403,19 +553,20 @@
     margin-top: 4px;
   }
   .jump-map-btn {
-    margin-top: 6px;
+    margin-top: 8px;
     width: 100%;
-    padding: 8px 12px;
+    min-height: 40px;
+    padding: 9px 12px;
     border-radius: 8px;
     border: 1px solid #93c5fd;
     background: #eff6ff;
     color: #1d4ed8;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .jump-map-btn:hover {
+  .jump-map-btn:active {
     background: #dbeafe;
   }
 </style>
@@ -432,9 +583,12 @@
   <div class="controls-right">
     <div class="view-toggle">
       <button class="view-btn active" id="btnTreeMode" onclick="switchMode('tree')">인물 마인드맵</button>
-      <button class="view-btn" id="btnMapMode" onclick="switchMode('map')">13주 역사 형세도</button>
+      <button class="view-btn" id="btnMapMode" onclick="switchMode('map')">13주 형세도</button>
     </div>
-    <input type="text" class="search-input" id="searchBox" placeholder="인물·주(州)·지명 검색 (예: 원소, 방통, 형주)..." oninput="searchNode(this.value)">
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchBox" placeholder="인물·주(州)·지명 검색..." oninput="onSearchInput(this.value)">
+      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" aria-label="검색어 지우기">✕</button>
+    </div>
   </div>
 </div>
 
@@ -445,7 +599,7 @@
     <div class="zoom-controls">
       <button class="z-btn" onclick="zoomBy(1.25)" title="확대">+</button>
       <button class="z-btn" onclick="zoomBy(0.8)" title="축소">-</button>
-      <button class="z-btn" onclick="expandAllNodes()">모두 펼치기</button>
+      <button class="z-btn" onclick="expandAllNodes()">전체 펼치기</button>
       <button class="z-btn" onclick="resetView()">초기화</button>
     </div>
   </div>
@@ -453,40 +607,48 @@
   <!-- Mode 2: 13-Province Pastel Historical Map -->
   <div id="mapView">
     <div class="map-tabs">
-      <span style="font-size:0.84rem;font-weight:700;color:#475569;">시대 선택:</span>
-      <button class="map-tab-btn active" id="mTab1" onclick="renderGeoMap(1)">1기: 군웅할거 & 관도대전 (1~3권)</button>
-      <button class="map-tab-btn" id="mTab2" onclick="renderGeoMap(2)">2기: 적벽대전 & 천하삼분 (4~6권)</button>
-      <button class="map-tab-btn" id="mTab3" onclick="renderGeoMap(3)">3기: 형주 공방 & 삼국 정립 (7~8권)</button>
-      <button class="map-tab-btn" id="mTab4" onclick="renderGeoMap(4)">4기: 제갈량 북벌 & 삼국 통일 (9~10권)</button>
+      <button class="map-tab-btn active" id="mTab1" onclick="renderGeoMap(1)">1기: 군웅할거 (1~3권)</button>
+      <button class="map-tab-btn" id="mTab2" onclick="renderGeoMap(2)">2기: 적벽·천하삼분 (4~6권)</button>
+      <button class="map-tab-btn" id="mTab3" onclick="renderGeoMap(3)">3기: 삼국 정립 (7~8권)</button>
+      <button class="map-tab-btn" id="mTab4" onclick="renderGeoMap(4)">4기: 북벌·통일 (9~10권)</button>
     </div>
     <div class="map-stage">
       <div class="map-canvas-wrap" id="mapPanWrap">
         <svg id="geoMapSvg" viewBox="0 0 1060 680" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div class="map-legend-box" id="mapLegendBox"></div>
-      <div class="map-note-bar">좌측 상단 <strong>인물/세력 이름</strong>을 클릭하면 해당 영토·도시가 강조되고 화살표로 연결됩니다.</div>
+      <div class="map-note-bar">좌측 상단 <strong>인물/세력 이름</strong>을 터치하면 영토·본거지가 화살표로 연결됩니다.</div>
       <div class="zoom-controls">
         <button class="z-btn" onclick="mapZoomBy(1.25)" title="확대">+</button>
         <button class="z-btn" onclick="mapZoomBy(0.8)" title="축소">-</button>
-        <button class="z-btn" onclick="resetMapView()">지도 초기화</button>
+        <button class="z-btn" onclick="resetMapView()">초기화</button>
       </div>
     </div>
   </div>
 
-  <!-- Right Detail Panel -->
-  <aside class="detail-card" id="detailPanel">
-    <div>
-      <span class="badge">이문열 삼국지 (전 10권) 통합 가이드 v8</span>
-      <div class="detail-title">파스텔 13주 지도 & 인물 양방향 연동</div>
-      <div class="detail-sub">인물 이름을 클릭하면 지도에서 지배 영토와 본거지가 바로 연결됩니다.</div>
+  <!-- Responsive Detail Drawer (Right Panel on Desktop, Collapsible Bottom Sheet on Mobile/Tablet) -->
+  <aside class="detail-card sheet-minimized" id="detailDrawer">
+    <div class="sheet-handle-bar" onclick="toggleMobileSheet()">
+      <div style="flex:1;">
+        <div class="sheet-pill"></div>
+        <div class="sheet-bar-title" id="sheetBarTitle">상세 정보 (노드·지명 터치 시 열림)</div>
+      </div>
+      <button class="sheet-toggle-btn" id="sheetToggleBtn" type="button">펼치기 ▲</button>
     </div>
-    <div class="detail-box">
-      <h4>새로 추가된 연동 기능 (v8)</h4>
-      <ul>
-        <li><strong>파스텔 톤 색채 개선:</strong> 눈이 피로하지 않도록 바다, 육지, 13주 영토 모두 부드러운 파스텔 톤으로 재조정했습니다.</li>
-        <li><strong>범례 인물 클릭 → 지도 연결:</strong> 지도 좌측 상단 범례의 <strong>인물 이름(예: 원소, 조조, 손책, 유비, 제갈량 등)</strong>을 클릭하면 해당 인물의 영토만 선명하게 강조되고, 본거지 도시와 화살표·배지로 직접 연결됩니다.</li>
-        <li><strong>마인드맵 ↔ 지도 바로가기:</strong> 마인드맵에서 인물을 클릭하면 우측 패널에 <strong>[지도에서 영토/위치 보기]</strong> 버튼이 나타나 즉시 지도로 이동해 위치를 확인할 수 있습니다.</li>
-      </ul>
+    <div class="detail-content" id="detailPanel">
+      <div>
+        <span class="badge">이문열 삼국지 (전 10권) 모바일·태블릿 최적화</span>
+        <div class="detail-title">인물 마인드맵 & 13주 역사 형세도</div>
+        <div class="detail-sub">한 손가락 드래그로 이동, 두 손가락 핀치로 확대/축소할 수 있습니다.</div>
+      </div>
+      <div class="detail-box">
+        <h4>모바일·태블릿 사용 안내</h4>
+        <ul>
+          <li><strong>인물·도시 터치:</strong> 노드나 지도 위 지명을 터치하면 하단 상세 시트가 자동으로 올라옵니다.</li>
+          <li><strong>하단 시트 접기:</strong> 상세 시트 상단 바를 터치하면 아래로 접혀 화면을 넓게 쓸 수 있습니다.</li>
+          <li><strong>범례 접기/펼치기:</strong> 지도 좌측 상단의 세력 범례 제목을 터치하면 범례를 접거나 펼칠 수 있습니다.</li>
+        </ul>
+      </div>
     </div>
   </aside>
 </div>
@@ -1244,6 +1406,7 @@ function renderGeoMap(eraNum) {
 }
 
 function showMapDetail(title, sub, desc) {
+  openMobileSheet();
   const panel = document.getElementById("detailPanel");
   panel.innerHTML = `
     <div>
@@ -1258,697 +1421,200 @@ function showMapDetail(title, sub, desc) {
   `;
 }
 
-// Map Pan & Zoom
-const mapWrap = document.getElementById("mapPanWrap");
-mapWrap.addEventListener("mousedown", (e) => {
-  if (e.target.closest(".city-marker") || e.target.closest(".battle-callout") || e.target.closest(".prov-shape")) return;
-  isMapDragging = true;
-  mapDragStart = { x: e.clientX - mapTransform.x, y: e.clientY - mapTransform.y };
-});
-window.addEventListener("mousemove", (e) => {
-  if (!isMapDragging) return;
-  mapTransform.x = e.clientX - mapDragStart.x;
-  mapTransform.y = e.clientY - mapDragStart.y;
-  const vp = document.getElementById("geoViewport");
-  if (vp) vp.setAttribute("transform", `translate(${mapTransform.x}, ${mapTransform.y}) scale(${mapTransform.k})`);
-});
-window.addEventListener("mouseup", () => { isMapDragging = false; });
 
-mapWrap.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  const rect = mapWrap.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  const factor = e.deltaY < 0 ? 1.15 : 0.86;
-  const newK = Math.min(3.5, Math.max(0.7, mapTransform.k * factor));
-  mapTransform.x = mx - (mx - mapTransform.x) * (newK / mapTransform.k);
-  mapTransform.y = my - (my - mapTransform.y) * (newK / mapTransform.k);
-  mapTransform.k = newK;
-  const vp = document.getElementById("geoViewport");
-  if (vp) vp.setAttribute("transform", `translate(${mapTransform.x}, ${mapTransform.y}) scale(${mapTransform.k})`);
-}, { passive: false });
 
-function mapZoomBy(factor) {
-  const rect = mapWrap.getBoundingClientRect();
-  const cx = rect.width / 2;
-  const cy = rect.height / 2;
-  const newK = Math.min(3.5, Math.max(0.7, mapTransform.k * factor));
-  mapTransform.x = cx - (cx - mapTransform.x) * (newK / mapTransform.k);
-  mapTransform.y = cy - (cy - mapTransform.y) * (newK / mapTransform.k);
-  mapTransform.k = newK;
-  const vp = document.getElementById("geoViewport");
-  if (vp) vp.setAttribute("transform", `translate(${mapTransform.x}, ${mapTransform.y}) scale(${mapTransform.k})`);
-}
-
-function resetMapView() {
-  selectedFactionId = null;
-  mapTransform = { x: 0, y: 0, k: 1.0 };
-  renderGeoMap(currentMapEra);
-}
-
-/* ======================== 2. MINDMAP TREE DATA (with mapFaction links!) ======================== */
-const treeData = {
-  name: "이문열 삼국지 (전 10권)",
-  era: 0,
-  volume: "1~10권 전체",
-  role: "후한 말 황건적의 난부터 서진의 삼국 통일까지",
-  desc: "각 시대(1~4기)를 클릭해 펼치면서 권수별 세력 구도와 인물 간 핵심 관계를 한눈에 파악할 수 있습니다.",
-  children: [
-    {
-      name: "1기: 난세의 서막과 군웅할거",
-      era: 1,
-      volume: "1~3권",
-      role: "황건적의 난 · 동탁 폭정 · 관도대전",
-      desc: "황건적의 난으로 후한이 붕괴하고 유비·조조·손견이 등장하며, 동탁·여포의 몰락과 관도대전을 거쳐 조조가 화북의 패자가 됩니다.",
-      children: [
-        {
-          name: "황건적의 난·후한 조정",
-          era: 1,
-          volume: "1권",
-          role: "태평도 봉기와 관군 토벌",
-          desc: "십상시의 부패 속에 태평도 교주 장각 형제가 난을 일으키고, 노식·황보숭·주준과 의병들이 이를 진압합니다.",
-          children: [
-            {
-              name: "장각",
-              edge: "대현량사·천공장군",
-              era: 1,
-              volume: "1권",
-              role: "태평도 교주 · 황건적 총수",
-              desc: "남화노선에게 태평요술서를 받아 부적과 의술로 민심을 모은 뒤 거병했으나 병사합니다.",
-              children: [
-                { name: "장보", edge: "아우·지공장군", era: 1, volume: "1권", role: "황건적 2인자", desc: "형 장각과 함께 반란을 이끌었으나 하곡에서 관군에 패해 전사합니다." },
-                { name: "장량", edge: "아우·인공장군", era: 1, volume: "1권", role: "황건적 3인자", desc: "광종에서 황보숭의 야습을 받아 패배하며 전사합니다." }
-              ]
-            },
-            {
-              name: "노식·황보숭·주준",
-              edge: "관군 3대 사령관",
-              era: 1,
-              volume: "1권",
-              role: "후한 토벌군 지휘관",
-              desc: "노식은 유비의 스승으로 활약했으나 십상시의 모함으로 파직되었고, 황보숭과 주준이 난을 최종 진압합니다.",
-              children: [
-                { name: "십상시(장양 등)", edge: "환관 집단", era: 1, volume: "1권", role: "후한 국정 농단 세력", desc: "장양·조충 등 열 명의 환관이 황제를 등에 업고 매관매직을 일삼아 민란을 유발합니다." },
-                { name: "하진 & 원소", edge: "대장군(외척)과 참모", era: 1, mapFaction: "yuanshao", volume: "1권", role: "동탁 입성 빌미 제공", desc: "십상시를 제거하려 하진이 지방 군벌 동탁을 수도로 불러들이면서 천하 대란이 시작됩니다." },
-                { name: "소제 & 헌제 (유협)", edge: "동탁에게 폐립된 두 황제", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "후한의 마지막 황제들", desc: "동탁이 소제를 폐위하고 어린 헌제를 옹립했으며, 헌제는 훗날 조조에게 보호받습니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "도원결의·유비 진영",
-          era: 1,
-          volume: "1~3권",
-          role: "한실 부흥을 내건 초기 의병 세력",
-          desc: "기반 없이 떠돌면서도 의리와 인덕으로 관우·장비·조운 및 초기 참모들을 규합합니다.",
-          children: [
-            {
-              name: "유비 (현덕)",
-              edge: "한실의 후예·주군",
-              era: 1,
-              mapFaction: "caocao1",
-              volume: "1~3권",
-              role: "도원결의 맏형",
-              desc: "황건적 토벌로 거병해 도겸에게 서주를 물려받았으나 여포와 조조에게 쫓기며 인내의 세월을 보냅니다.",
-              children: [
-                { name: "관우 (운장)", edge: "의동생·둘째", era: 1, volume: "1~3권", role: "문무겸비 명장", desc: "화웅과 안량·문추를 베었으며, 조조에게 잠시 의탁했다가 오관육참을 거쳐 유비에게 복귀합니다." },
-                { name: "장비 (익덕)", edge: "의동생·셋째", era: 1, volume: "1~3권", role: "천하의 맹장", desc: "불같은 성정의 맹장으로 여포와 수차례 호각으로 맞서 싸웁니다." },
-                { name: "조운 (자룡)", edge: "상산의 충장", era: 1, volume: "1~3권", role: "백마장군 충신", desc: "공손찬 휘하에서 유비와 인연을 맺은 뒤 고성에서 정식 합류해 평생을 함께합니다." },
-                { name: "간옹·미축·손건", edge: "초기 문관 참모단", era: 1, volume: "1~3권", role: "유비군 초기 행정·외교가", desc: "서주 시절부터 유비를 보좌하며 사재를 털어 군자금을 대고 사신 역할을 수행합니다." },
-                { name: "관평 & 주창", edge: "관우의 양자와 부장", era: 1, volume: "3권", role: "오관육참 합류 충신", desc: "관우가 조조 진영을 떠나 유비에게 돌아가는 길에 합류해 끝까지 관우를 따릅니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "조조 진영",
-          era: 1,
-          mapFaction: "caocao1",
-          volume: "1~3권",
-          role: "협천자이령제후 · 화북 패권 장악",
-          desc: "헌제를 허창으로 모셔 대의명분을 확보하고, 뛰어난 문무 인재 등용으로 관도대전에서 원소를 꺾습니다.",
-          children: [
-            {
-              name: "조조 (맹덕)",
-              edge: "난세의 간웅·승상",
-              era: 1,
-              mapFaction: "caocao1",
-              volume: "1~3권",
-              role: "위나라 기틀 마련",
-              desc: "황건적 잔당(청주병)을 흡수하고, 열세였던 관도대전에서 원소를 격파하며 북방을 통일합니다.",
-              children: [
-                { name: "순욱 (문약)", edge: "왕좌지재 책사", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "수석 내정 참모", desc: "허창 천도와 관도 항전을 진언하며 조조의 패업을 설계한 핵심 참모입니다." },
-                { name: "곽가 (봉효)", edge: "귀재 군사", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "최측근 전략가", desc: "십승십패론으로 관도대전 승리를 예견한 천재 책사입니다." },
-                { name: "정욱 & 순유", edge: "임기응변·모략 참모", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "조조군 핵심 지낭", desc: "정욱은 연주 방어와 십면매복을, 순유는 관도대전의 전술 계책을 도맡았습니다." },
-                { name: "하후돈·하후연", edge: "친족 맹장", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "사촌 군단장", desc: "거병 초기부터 조조군의 핵심 전력을 이끈 친족 무장들입니다." },
-                { name: "조인 & 조홍", edge: "친족 수비·돌격장", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "조조 사촌 장수", desc: "조홍은 형양 전투에서 조조에게 말을 내어주며 목숨을 구했고, 조인은 공성·수비에 능했습니다." },
-                { name: "전위 & 허저", edge: "친위 호위무장", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "고래와 호치(虎癡)", desc: "전위는 완성 전투에서 장수의 기습으로부터 조조를 구하고 장렬히 전사했으며, 허저가 뒤를 잇습니다." },
-                { name: "장료·악진·이전·우금·서황", edge: "오자양장 기반", era: 1, mapFaction: "caocao1", volume: "1~3권", role: "조조군 정예 5대 장군", desc: "여포 휘하에서 귀순한 장료, 원소군에서 귀순한 장합·서황 등이 조조군의 주력이 됩니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "초기 패권자·군웅",
-          era: 1,
-          volume: "1~3권",
-          role: "동탁 · 여포 · 원소 · 원술 · 손견/손책",
-          desc: "난세 초반 천하를 뒤흔든 실력자들과 반동탁 연합군 및 강동 개척 세력입니다.",
-          children: [
-            {
-              name: "동탁",
-              edge: "폭군",
-              era: 1,
-              mapFaction: "caocao1",
-              volume: "1~2권",
-              role: "낙양 권력 찬탈자",
-              desc: "수도를 유린하며 폭정을 일삼다가 왕윤과 초선의 연환계에 걸린 양아들 여포에게 살해됩니다.",
-              children: [
-                { name: "여포 (봉선)", edge: "양아들·천하무쌍", era: 1, volume: "1~2권", role: "삼국지 최강 무력", desc: "무력은 천하제일이나 배신을 거듭하다 하비성(백문루)에서 조조에게 처형됩니다." },
-                { name: "초선 & 왕윤", edge: "연환계 주역", era: 1, volume: "1~2권", role: "동탁 제거 공신", desc: "사도 왕윤의 수양딸 초선이 동탁과 여포 사이를 이간질해 폭군을 제거합니다." },
-                { name: "진궁 & 고순", edge: "여포군 책사와 함진영", era: 1, volume: "2권", role: "백문루의 충신들", desc: "진궁은 조조를 떠나 여포를 보좌했고, 고순은 정예부대 함진영을 이끌다 함께 처형됩니다." },
-                { name: "이유 & 가후 (동탁군)", edge: "동탁의 모사들", era: 1, volume: "1~2권", role: "서량군 책사", desc: "이유는 동탁의 사위이자 책사였고, 동탁 사후 가후는 이각·곽사에게 장안 탈환을 진언합니다." },
-                { name: "화웅", edge: "사수관 맹장", era: 1, volume: "1권", role: "반동탁 연합군 선봉 저지", desc: "연합군 장수들을 연파했으나 출진한 관우에게 술이 식기도 전에 베입니다." }
-              ]
-            },
-            {
-              name: "원소",
-              edge: "하북 패자",
-              era: 1,
-              mapFaction: "yuanshao",
-              volume: "1~3권",
-              role: "사세삼공 명문가",
-              desc: "반동탁 연합군 맹주로 출발했으나 우유부단함으로 관도대전에서 조조에게 대패합니다.",
-              children: [
-                { name: "안량·문추", edge: "쌍벽 맹장", era: 1, mapFaction: "yuanshao", volume: "2~3권", role: "원소군 선봉장", desc: "관도대전 전초전에서 연달아 관우에게 베이며 원소군 사기를 꺾습니다." },
-                { name: "전풍·저수", edge: "충언 책사", era: 1, mapFaction: "yuanshao", volume: "2~3권", role: "비운의 참모", desc: "지구전을 진언했으나 원소가 듣지 않아 옥사하거나 처형당합니다." },
-                { name: "허유 & 심배·곽도", edge: "내분 일으킨 참모들", era: 1, mapFaction: "yuanshao", volume: "3권", role: "관도대전 패배 원인", desc: "허유가 조조에게 투항해 오소 군량기지 기습 정보를 넘기면서 전세가 뒤집힙니다." }
-              ]
-            },
-            {
-              name: "손견·손책",
-              edge: "강동 개척 부자",
-              era: 1,
-              mapFaction: "sunce",
-              volume: "1~3권",
-              role: "강동의 호랑이와 소패왕",
-              desc: "아버지 손견이 반동탁 연합군 선봉에서 활약하다 유표군 황조에게 전사한 뒤, 아들 손책이 강동 6군을 평정합니다.",
-              children: [
-                { name: "주유 (공근)", edge: "손책의 절친·의형제", era: 1, mapFaction: "sunce", volume: "2~3권", role: "강동 대도독", desc: "손책과 함께 강동 기반을 닦고 훗날 손권을 보좌합니다." },
-                { name: "정보·황개·한당", edge: "손씨 3대 섬긴 노장", era: 1, mapFaction: "sunce", volume: "1~3권", role: "강동 개국 원훈", desc: "손견 시절부터 손책·손권까지 보좌한 강동군의 기둥 장수들입니다." },
-                { name: "태사자 (자의)", edge: "신정령 일기토 맹장", era: 1, mapFaction: "sunce", volume: "2~3권", role: "손책의 호적수이자 심복", desc: "손책과 막상막하의 일기토를 벌인 뒤 항복해 강동 평정의 선봉에 섭니다." }
-              ]
-            },
-            {
-              name: "공손찬·도겸·원술·장수",
-              edge: "지방 할거 군웅들",
-              era: 1,
-              mapFaction: "mateng",
-              volume: "1~3권",
-              role: "북평·서주·수춘·완성의 제후",
-              desc: "공손찬은 백마의종을 이끌다 원소에게 패망했고, 도겸은 유비에게 서주를 물려주었으며, 원술은 옥새를 얻어 황제를 참칭하다 몰락합니다.",
-              children: [
-                { name: "장수 & 가후", edge: "완성 전투 주역", era: 1, volume: "2권", role: "조조에게 최대 위기 선사", desc: "가후의 기습 계책으로 조조의 맏아들 조앙과 호위무장 전위를 전사시킵니다." }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      name: "2기: 천하삼분과 적벽대전",
-      era: 2,
-      volume: "4~6권",
-      role: "삼고초려 · 적벽대전 · 익주 평정",
-      desc: "유비가 제갈량과 방통을 얻어 도약하고 손권과 연합해 적벽에서 조조 대군을 격파한 뒤 형주와 익주를 확보해 천하삼분을 이룹니다.",
-      children: [
-        {
-          name: "유비·제갈량 진영",
-          era: 2,
-          mapFaction: "liubei2",
-          volume: "4~6권",
-          role: "와룡·봉추 합류와 촉한 건국 기반",
-          desc: "신야의 객장에서 삼고초려로 제갈량을 맞이한 뒤 적벽 승리와 익주·한중 평정을 통해 한중왕에 오릅니다.",
-          children: [
-            {
-              name: "유비",
-              edge: "한중왕",
-              era: 2,
-              mapFaction: "liubei2",
-              volume: "4~6권",
-              role: "촉한 건국 군주",
-              desc: "형주 남부와 서촉(익주)을 평정하고 정군산 승리로 한중왕에 즉위합니다.",
-              children: [
-                { name: "제갈량 (공명)", edge: "와룡·수석 책사", era: 2, mapFaction: "liubei2", volume: "4~6권", role: "천하삼분지계 설계자", desc: "삼고초려로 출사해 손유 동맹을 성사시키고 적벽대전을 승리로 이끌며 내정을 총괄합니다." },
-                { name: "방통 (사원)", edge: "봉추·책사", era: 2, mapFaction: "liubei2", volume: "5~6권", role: "적벽 연환계 & 익주 참모", desc: "적벽대전에서 조조군 함대를 쇠사슬로 묶는 연환계를 진언하고, 서촉 진격을 주도하다 낙봉파에서 전사합니다." },
-                { name: "서서 (원직) & 사마휘", edge: "제갈량 천거 주역", era: 2, mapFaction: "liubei2", volume: "4권", role: "수경 선생과 초기 군사", desc: "수경 선생 사마휘가 와룡·봉추의 존재를 알렸고, 서서는 어머니 문제로 조조에게 가면서 제갈량을 천거합니다." },
-                { name: "법정 (효직)", edge: "익주 공략 핵심 참모", era: 2, mapFaction: "liubei2", volume: "5~6권", role: "정군산 승리 설계자", desc: "유장의 신하에서 유비에게 귀순해 서촉 입성과 정군산 전투에서 하후연을 베는 계책을 냅니다." },
-                { name: "황충 & 위연", edge: "노익장 명궁과 맹장", era: 2, mapFaction: "liubei2", volume: "5~6권", role: "형주·한중 정벌 주역", desc: "황충은 정군산에서 하후연을 참살했고, 위연은 한중 태수로 발탁됩니다." },
-                { name: "감부인·미부인·유봉", edge: "장판파 비극과 양아들", era: 2, mapFaction: "liubei2", volume: "4~6권", role: "유비의 가족사", desc: "장판파 전투에서 미부인이 아두(유선)를 조운에게 맡기고 우물에 몸을 던졌으며, 양자 유봉은 한중전에서 활약합니다." },
-                { name: "이엄·마량·마속·맹달", edge: "형주·서촉 합류 인재", era: 2, mapFaction: "liubei2", volume: "5~6권", role: "촉한 중견 문무관", desc: "백미 마량과 동생 마속, 익주 구신 이엄 등이 합류해 촉한 행정·군사의 허리를 담당합니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "손권·오나라 진영",
-          era: 2,
-          mapFaction: "sunquan2",
-          volume: "4~6권",
-          role: "적벽대전 주역과 손유 동맹",
-          desc: "항복론을 물리치고 적벽 항전을 결단해 화공으로 조조의 80만 대군을 불태웁니다.",
-          children: [
-            {
-              name: "손권",
-              edge: "강동 군주",
-              era: 2,
-              mapFaction: "sunquan2",
-              volume: "4~6권",
-              role: "오왕 · 손책의 동생",
-              desc: "형 손책의 뒤를 이어 강동을 지키고 적벽대전 승리로 독립 세력을 굳힙니다.",
-              children: [
-                { name: "주유 (공근)", edge: "적벽 총사령관", era: 2, mapFaction: "sunquan2", volume: "4~5권", role: "대도독", desc: "적벽 화공을 지휘했으나 형주 쟁탈전에서 제갈량과 대립하다 요절합니다." },
-                { name: "노숙 (자경)", edge: "손유 동맹 가교", era: 2, mapFaction: "sunquan2", volume: "4~6권", role: "후임 대도독", desc: "조조에 맞서기 위해 유비와의 동맹 유지를 중시한 대국적 전략가입니다." },
-                { name: "장소 & 장굉", edge: "강동 이장(二張)", era: 2, mapFaction: "sunquan2", volume: "4~6권", role: "내정·외교 원로 참모", desc: "손책의 유언('내정은 장소에게, 외정은 주유에게')을 받은 강동 문관의 수장입니다." },
-                { name: "황개·감녕·능통", edge: "적벽 화공 돌격대", era: 2, mapFaction: "sunquan2", volume: "4~6권", role: "오나라 최정예 맹장", desc: "황개는 고육지계로 적벽 화공을 실행했고 감녕·능통은 수전과 육전에서 맹활약합니다." },
-                { name: "주태·서성·정봉", edge: "손권 호위 및 전선 명장", era: 2, mapFaction: "sunquan2", volume: "4~6권", role: "강동 중견 무장단", desc: "주태는 온몸에 칼자국을 얻어가며 손권을 구했고, 서성·정봉은 형주·적벽 전선을 지킵니다." },
-                { name: "손상향 & 대교·소교", edge: "강동의 여인들", era: 2, mapFaction: "sunquan2", volume: "4~5권", role: "정략결혼과 강동 이교", desc: "손권의 누이동생 손상향은 유비와 정략결혼했고, 대교(손책 처)·소교(주유 처)는 동작대 부의 소재가 됩니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "조조·위나라 & 서량·한중",
-          era: 2,
-          mapFaction: "caocao2",
-          volume: "4~6권",
-          role: "적벽 대패 이후 북방 재정비 및 관중 평정",
-          desc: "적벽에서 패한 뒤 서량(마초·한수)과 한중(장로)을 평정하고 위왕에 오르며 사마의를 기용합니다.",
-          children: [
-            {
-              name: "조조",
-              edge: "승상·위왕",
-              era: 2,
-              mapFaction: "caocao2",
-              volume: "4~6권",
-              role: "위나라 기초 완성",
-              desc: "적벽 패배를 수습하고 위왕에 책봉되어 제왕의 기틀을 다집니다.",
-              children: [
-                { name: "사마의 (중달)", edge: "야심가 책사", era: 2, mapFaction: "caocao2", volume: "5~6권", role: "조비의 핵심 참모", desc: "조조의 경계 속에서도 출사해 조비의 후계 구도를 돕습니다." },
-                { name: "가후 (문화)", edge: "독사 같은 모사", era: 2, mapFaction: "caocao2", volume: "4~6권", role: "서량 이간계 주역", desc: "동관 전투에서 마초와 한수를 이간질해 승리합니다." },
-                { name: "채모·장윤 & 장간", edge: "적벽 수군 도독과 군간계", era: 2, mapFaction: "caocao2", volume: "4~5권", role: "주유의 반간계 희생양", desc: "주유의 계략에 속은 장간 때문에 수군 전문가 채모·장윤이 처형되며 조조 수군이 약화됩니다." }
-              ]
-            },
-            {
-              name: "마등·마초·한수 & 장로",
-              edge: "서량 군벌과 오두미도",
-              era: 2,
-              mapFaction: "caocao2",
-              volume: "5~6권",
-              role: "관중·한중의 저항 세력",
-              desc: "아버지 마등이 조조에게 살해되자 마초가 한수와 연합해 동관에서 조조를 몰아붙였고, 이후 한중의 장로에게 의탁했다가 유비에게 귀순합니다.",
-              children: [
-                { name: "유표 & 유장", edge: "형주·익주 구주인", era: 2, mapFaction: "liubei2", volume: "4~6권", role: "한실 종친 지방관", desc: "형주 유표 사후 아들 유종이 조조에게 항복했고, 익주 유장은 유비에게 성도를 내줍니다." },
-                { name: "엄안 & 장임", edge: "서촉의 충신 장수들", era: 2, mapFaction: "liubei2", volume: "5~6권", role: "유장 휘하 명장", desc: "엄안은 장비의 의기에 감복해 귀순했고, 장임은 낙봉파에서 방통을 사살한 뒤 끝까지 충절을 지킵니다." }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      name: "3기: 삼국 정립과 영웅들의 퇴장",
-      era: 3,
-      volume: "7~8권",
-      role: "형주 상실 · 이릉대전 · 1세대 퇴장",
-      desc: "관우·조조·장비·유비가 연달아 세상을 떠나고 조비·육손 등 2세대가 전면에 나섭니다.",
-      children: [
-        {
-          name: "촉한 오호대장군과 형주 상실",
-          era: 3,
-          mapFaction: "liubei3",
-          volume: "7~8권",
-          role: "도원결의 삼형제의 비극적 최후",
-          desc: "형주를 잃고 관우가 전사하자 복수전에 나선 유비마저 이릉대전에서 대패합니다.",
-          children: [
-            {
-              name: "유비",
-              edge: "촉한 초대 황제",
-              era: 3,
-              mapFaction: "liubei3",
-              volume: "7~8권",
-              role: "이릉대전 패배 후 백제성 사망",
-              desc: "황제에 즉위했으나 관우의 복수를 위해 출정했다가 대패 후 제갈량에게 후사를 맡깁니다.",
-              children: [
-                { name: "관우", edge: "형주 수비·맥성 전사", era: 3, mapFaction: "liubei3", volume: "7권", role: "오호대장군 필두", desc: "번성을 공격하다 동오 여몽의 배후 기습으로 형주를 잃고 관평·주창과 함께 참수됩니다." },
-                { name: "장비", edge: "출정 전 부하에게 피살", era: 3, mapFaction: "liubei3", volume: "8권", role: "오호대장군", desc: "관우의 원수를 갚으려다 부하 범강·장달에게 암살당합니다." },
-                { name: "마초 (금마초)", edge: "오호대장군 합류", era: 3, mapFaction: "liubei3", volume: "7~8권", role: "서량의 신위천장군", desc: "유비의 한중왕 추대와 황제 즉위에 기여한 뒤 병사합니다." },
-                { name: "관흥 & 장포", edge: "2세대 쌍벽 장수", era: 3, mapFaction: "liubei3", volume: "8권", role: "관우·장비의 아들", desc: "아버지의 뒤를 이어 의형제를 맺고 이릉대전과 북벌의 선봉에서 맹활약합니다." },
-                { name: "미방·부사인 & 맹달·유봉", edge: "형주 배신자들과 상용 파국", era: 3, mapFaction: "liubei3", volume: "7권", role: "관우 구원 실패 배경", desc: "미방·부사인은 동오에 항복했고, 유봉과 맹달은 관우를 구원하지 않아 유봉은 처형되고 맹달은 위로 투항합니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "위나라 찬탈과 조비 시대",
-          era: 3,
-          mapFaction: "caopi3",
-          volume: "7~8권",
-          role: "후한 멸망과 위나라 건국",
-          desc: "조조 사망 후 조비가 헌제의 선양을 받아 위나라 초대 황제에 오릅니다.",
-          children: [
-            {
-              name: "조비",
-              edge: "위나라 초대 황제",
-              era: 3,
-              mapFaction: "caopi3",
-              volume: "7~8권",
-              role: "조조의 차남 · 문제",
-              desc: "동생 조식과의 후계 경쟁에서 승리해 위나라를 세웁니다.",
-              children: [
-                { name: "조식 (자건) & 조창", edge: "칠보시 시인과 황수아", era: 3, mapFaction: "caopi3", volume: "7~8권", role: "조비의 동생들", desc: "조식은 칠보시로 목숨을 건졌고, 무장 기질의 조창은 북방 이민족을 토벌합니다." },
-                { name: "화타 & 양수", edge: "조조 말년의 비극적 인물", era: 3, mapFaction: "caopi3", volume: "7권", role: "신의(神醫)와 재주 많은 참모", desc: "관우의 뼈를 긁어낸 명의 화타와 조조의 의중(계륵)을 간파한 양수 모두 조조의 의심으로 처형됩니다." },
-                { name: "사마의 & 조진·조휴·장합", edge: "위나라 신진 군사·장수진", era: 3, mapFaction: "caopi3", volume: "7~8권", role: "조비 시대의 군권 핵심", desc: "조진·조휴 등 조씨 종친 장수들과 사마의·장합이 촉·오 전선을 지휘합니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "동오의 명장 세대교체",
-          era: 3,
-          mapFaction: "sunquan3",
-          volume: "7~8권",
-          role: "여몽의 형주 탈환 · 육손의 이릉 대첩",
-          desc: "주유·노숙의 뒤를 이은 젊은 대도독들이 동오의 전성기를 이끕니다.",
-          children: [
-            {
-              name: "손권",
-              edge: "오왕·황제",
-              era: 3,
-              mapFaction: "sunquan3",
-              volume: "7~8권",
-              role: "형주 탈환 및 이릉 방어 성공",
-              desc: "위·촉 사이에서 실리를 취하며 동오 제국을 선포합니다.",
-              children: [
-                { name: "여몽 (자명)", edge: "괄목상대·백의도강", era: 3, mapFaction: "sunquan3", volume: "7권", role: "형주 탈환 대도독", desc: "학문을 닦아 지장으로 거듭나 관우를 방심시키고 형주를 점령합니다." },
-                { name: "육손 (백언)", edge: "서생 출신 대도독", era: 3, mapFaction: "sunquan3", volume: "7~8권", role: "이릉대전 화공 승장", desc: "유비의 70만 대군을 화공으로 격파하며 동오를 구합니다." },
-                { name: "반장·주연·한당", edge: "형주·이릉 전선 장수들", era: 3, mapFaction: "sunquan3", volume: "7~8권", role: "관우 포위 및 이릉 추격전", desc: "반장의 부하 마충이 관우를 생포했고, 주연과 한당이 이릉대전에서 촉군을 추격합니다." }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      name: "4기: 북벌의 고투와 삼국 통일",
-      era: 4,
-      volume: "9~10권",
-      role: "출사표 · 오장원 · 사마씨 천하 통일",
-      desc: "제갈량과 사마의의 대결 이후 위나라 실권을 장악한 사마씨 가문이 촉·위·오를 차례로 통합합니다.",
-      children: [
-        {
-          name: "촉한의 남만정벌·북벌·멸망",
-          era: 4,
-          mapFaction: "zhuge4",
-          volume: "9~10권",
-          role: "제갈량의 충절과 강유의 항전",
-          desc: "칠종칠금으로 남만을 평정한 뒤 6차 북벌에 나선 제갈량이 오장원에서 병사하고, 강유가 뒤를 잇지만 멸망합니다.",
-          children: [
-            {
-              name: "제갈량",
-              edge: "출사표·6차 북벌",
-              era: 4,
-              mapFaction: "zhuge4",
-              volume: "9~10권",
-              role: "촉한 승상 · 오장원 병사",
-              desc: "국력 열세를 딛고 북벌에 헌신하다 오장원에서 별이 집니다.",
-              children: [
-                { name: "강유 (백약)", edge: "북벌 계승자", era: 4, mapFaction: "zhuge4", volume: "9~10권", role: "천수의 기린아", desc: "위나라에서 귀순한 제갈량의 수제자로 9차 북벌을 감행합니다." },
-                { name: "마속 & 왕평", edge: "가정 전투와 읍참마속", era: 4, mapFaction: "zhuge4", volume: "9권", role: "비운의 애제자와 신중한 명장", desc: "마속이 왕평의 만류를 무시하고 산 위에 진을 쳤다가 패배해 처형당하고, 왕평은 촉한 방어의 핵심이 됩니다." },
-                { name: "장완·비의·동윤", edge: "출사표에 천거된 충신", era: 4, mapFaction: "zhuge4", volume: "9~10권", role: "제갈량 사후 내정 3총사", desc: "제갈량 사후 촉한의 내정을 안정적으로 이끌었으나 이들이 세상을 떠난 뒤 국정이 무너집니다." },
-                { name: "맹획 & 축융부인", edge: "남만왕과 칠종칠금", era: 4, mapFaction: "zhuge4", volume: "9권", role: "남만 정벌의 주역", desc: "일곱 번 잡혔다 일곱 번 풀려난 끝에 제갈량에게 진심으로 귀순해 후방을 안정시킵니다." },
-                { name: "유선 & 황호 & 양의", edge: "촉한 멸망의 내부 요인", era: 4, mapFaction: "zhuge4", volume: "9~10권", role: "암군·간신환관·내분", desc: "양의는 위연과 권력 다툼을 벌이다 몰락했고, 유선은 환관 황호를 총애하다 등애에게 항복합니다." },
-                { name: "제갈첨·제갈상 & 부첨", edge: "촉한 최후의 충신들", era: 4, mapFaction: "zhuge4", volume: "10권", role: "면죽관·양평관 옥쇄", desc: "제갈량의 아들 제갈첨과 손자 제갈상, 부첨 등이 망국 직전까지 항전하다 장렬히 전사합니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "위나라 사마씨 집권·서진 건국",
-          era: 4,
-          mapFaction: "simayi4",
-          volume: "9~10권",
-          role: "고평릉 사변 · 촉한 정벌 · 삼국 통일",
-          desc: "사마의가 쿠데타로 조씨 정권을 무력화하고 손자 사마염이 진나라를 세워 삼국을 통일합니다.",
-          children: [
-            {
-              name: "사마의",
-              edge: "고평릉 사변 실권 장악",
-              era: 4,
-              mapFaction: "simayi4",
-              volume: "9~10권",
-              role: "제갈량의 숙적",
-              desc: "북벌을 막아낸 뒤 쿠데타로 조상 일파를 숙청하고 권력을 장악합니다.",
-              children: [
-                { name: "조예·조상·조방·조모", edge: "위나라 황제들과 외척", era: 4, mapFaction: "simayi4", volume: "9~10권", role: "조씨 황실의 몰락", desc: "명제 조예 사후 대장군 조상이 실권을 잡았으나 사마의에게 숙청되었고, 황제 조모는 사마소에 맞서다 시해됩니다." },
-                { name: "학소 & 곽회·진태", edge: "북벌 저지 위나라 명장", era: 4, mapFaction: "simayi4", volume: "9~10권", role: "진창성·옹양 방어 사령관", desc: "학소는 수천 병력으로 진창성에서 제갈량의 대군을 막아냈고, 곽회·진태는 강유의 북벌을 저지합니다." },
-                { name: "사마사·사마소", edge: "권력 세습 두 아들", era: 4, mapFaction: "simayi4", volume: "10권", role: "위나라 실질 지배자", desc: "황제 폐립을 주도하고 촉한 정벌을 명령합니다." },
-                { name: "등애·종회", edge: "촉한 정벌 쌍두마차", era: 4, mapFaction: "simayi4", volume: "10권", role: "성도 함락 주역", desc: "등애는 음평 산맥을 넘어 촉한을 멸망시켰고, 종회는 반란을 꾀하다 자멸합니다." },
-                { name: "사마염 & 양호·두예", edge: "서진 건국·삼국 통일", era: 4, mapFaction: "simayi4", volume: "10권", role: "진 무제와 멸오 명장들", desc: "사마염이 서진을 건국하고 명장 양호와 두예의 활약으로 280년 오나라를 멸망시키며 천하를 통일합니다." }
-              ]
-            }
-          ]
-        },
-        {
-          name: "오나라 말기와 멸망",
-          era: 4,
-          mapFaction: "wu4",
-          volume: "9~10권",
-          role: "육항의 분전과 폭군 손호의 항복",
-          desc: "후계 분쟁으로 국력이 약화된 가운데 마지막 명장 육항이 버텼으나 손호 대에 멸망합니다.",
-          children: [
-            {
-              name: "육항 & 손호",
-              edge: "마지막 명장과 폭군 황제",
-              era: 4,
-              mapFaction: "wu4",
-              volume: "10권",
-              role: "동오 최후의 인물들",
-              desc: "육손의 아들 육항이 서진 양호와 대치하며 나라를 지켰으나, 사후 폭군 손호가 실정을 거듭해 서진에 항복합니다.",
-              children: [
-                { name: "제갈각 & 손침", edge: "오나라 말기 권신들", era: 4, mapFaction: "wu4", volume: "10권", role: "손권 사후 정국 혼란", desc: "제갈량의 조카 제갈각과 권신 손침의 무리한 정벌과 숙청으로 오나라 국력이 급속히 쇠퇴합니다." }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ]
-};
-
-let transform = { x: 210, y: 380, k: 0.92 };
-let isDragging = false;
-let dragStart = { x: 0, y: 0 };
-let searchTerm = "";
-
-function initHierarchy(node, depth = 0, parent = null) {
-  node.depth = depth;
-  node.parent = parent;
-  if (node.children) {
-    if (depth >= 2) {
-      node._children = node.children;
-      node.children = null;
-    }
-    const kids = node.children || node._children;
-    kids.forEach(c => initHierarchy(c, depth + 1, node));
+// Update legend rendering to include collapsible header for small screens
+const _origRenderGeoMap = renderGeoMap;
+renderGeoMap = function(eraNum) {
+  _origRenderGeoMap(eraNum);
+  const theme = ERA_THEMES[eraNum];
+  const activeFaction = theme.factions.find(f => f.id === selectedFactionId) || null;
+  const legendBox = document.getElementById("mapLegendBox");
+  const isSmall = window.innerWidth <= 640;
+  if (isSmall && !activeFaction) {
+    legendBox.classList.add("legend-collapsed");
+  } else {
+    legendBox.classList.remove("legend-collapsed");
   }
-}
-
-initHierarchy(treeData);
-
-function toggleNode(d) {
-  if (d.children) {
-    d._children = d.children;
-    d.children = null;
-  } else if (d._children) {
-    d.children = d._children;
-    d._children = null;
-  }
-  update();
-  showDetail(d);
-}
-
-function showDetail(d) {
-  const panel = document.getElementById("detailPanel");
-  const color = ERA_COLORS[d.era] || "#5b8def";
-  const jumpBtnHtml = (d.era && d.mapFaction)
-    ? `<button class="jump-map-btn" onclick="jumpToMapFaction(${d.era}, '${d.mapFaction}')">🗺️ 지도에서 [${d.name}]의 영토·본거지 연결 보기</button>`
-    : (d.era ? `<button class="jump-map-btn" onclick="jumpToMapFaction(${d.era}, null)">🗺️ ${d.era}기 시대 지도 보기</button>` : "");
-
-  panel.innerHTML = `
-    <div>
-      <span class="badge" style="background:${color}22;color:#1e293b;">${d.volume || "전체"}</span>
-      <div class="detail-title">${d.name}</div>
-      <div class="detail-sub">${d.role || ""}</div>
-      ${jumpBtnHtml}
+  legendBox.innerHTML = `
+    <div class="legend-header-hint" onclick="toggleLegendCollapse(event)">
+      <span>세력/인물 연결 ▾</span>
+      <span class="reset-filter-link" style="display:${activeFaction ? 'inline' : 'none'};" onclick="event.stopPropagation(); toggleFactionHighlight('${selectedFactionId}')">해제</span>
     </div>
-    ${d.edge ? `<div class="detail-box"><h4>핵심 관계</h4><p>${d.edge}</p></div>` : ""}
-    <div class="detail-box">
-      <h4>주요 활약 및 맥락</h4>
-      <p>${d.desc || "하위 노드를 클릭해 인물 관계를 확인하세요."}</p>
+    <div class="legend-items-list">
+      ${theme.factions.map(f => `
+        <div class="map-legend-row ${selectedFactionId === f.id ? 'selected-faction' : ''}" onclick="toggleFactionHighlight('${f.id}')">
+          <span class="swatch" style="background:${f.color};"></span>
+          <span>${f.label}</span>
+        </div>
+      `).join("")}
     </div>
   `;
+};
+
+function toggleLegendCollapse(e) {
+  e.stopPropagation();
+  document.getElementById("mapLegendBox").classList.toggle("legend-collapsed");
 }
 
-function computeLayout(root) {
-  const levelWidth = 240;
-  const leafSpacing = 40;
-  let nextLeafY = 0;
-
-  function assignY(node) {
-    if (!node.children || node.children.length === 0) {
-      node.y = nextLeafY;
-      nextLeafY += leafSpacing;
-    } else {
-      node.children.forEach(assignY);
-      const first = node.children[0].y;
-      const last = node.children[node.children.length - 1].y;
-      node.y = (first + last) / 2;
-    }
-    node.x = node.depth * levelWidth;
-  }
-
-  assignY(root);
-  const centerY = root.y;
-  function shiftY(node) {
-    node.y -= centerY;
-    if (node.children) node.children.forEach(shiftY);
-  }
-  shiftY(root);
+// Mobile & Tablet Bottom Sheet Controls
+function openMobileSheet() {
+  const drawer = document.getElementById("detailDrawer");
+  if (!drawer) return;
+  drawer.classList.remove("sheet-minimized");
+  const btn = document.getElementById("sheetToggleBtn");
+  if (btn) btn.textContent = "접기 ▼";
+  const titleEl = document.querySelector("#detailPanel .detail-title");
+  const barTitle = document.getElementById("sheetBarTitle");
+  if (titleEl && barTitle) barTitle.textContent = titleEl.textContent;
 }
 
-function collectVisible(node, nodes = [], links = []) {
-  nodes.push(node);
-  if (node.children) {
-    node.children.forEach(c => {
-      links.push({ source: node, target: c });
-      collectVisible(c, nodes, links);
-    });
-  }
-  return { nodes, links };
+function toggleMobileSheet() {
+  const drawer = document.getElementById("detailDrawer");
+  if (!drawer) return;
+  const isMin = drawer.classList.toggle("sheet-minimized");
+  const btn = document.getElementById("sheetToggleBtn");
+  if (btn) btn.textContent = isMin ? "펼치기 ▲" : "접기 ▼";
 }
 
-function update() {
-  computeLayout(treeData);
-  const { nodes, links } = collectVisible(treeData);
-  const svg = document.getElementById("mindmapSvg");
-  svg.innerHTML = "";
+function onSearchInput(val) {
+  const clearBtn = document.getElementById("searchClearBtn");
+  if (clearBtn) clearBtn.style.display = val.trim() ? "flex" : "none";
+  searchNode(val);
+}
 
-  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  g.setAttribute("id", "viewport");
-  g.setAttribute("transform", `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
-  svg.appendChild(g);
+function clearSearch() {
+  const box = document.getElementById("searchBox");
+  box.value = "";
+  onSearchInput("");
+}
 
-  links.forEach(l => {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const sx = l.source.x;
-    const sy = l.source.y;
-    const tx = l.target.x;
-    const ty = l.target.y;
-    const mx = (sx + tx) / 2;
-    path.setAttribute("d", `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`);
-    path.setAttribute("class", "link");
-    g.appendChild(path);
+// Unified Touch (1-finger Pan + 2-finger Pinch-to-Zoom) & Mouse Pan/Zoom Helper
+function attachPanZoom(containerEl, getTransform, setTransform, applyTransformFn, minK, maxK, ignoreSelector) {
+  const pointers = new Map();
+  let lastCenter = null;
+  let lastDist = null;
+  let movedDistance = 0;
 
-    if (l.target.edge) {
-      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      label.setAttribute("x", mx);
-      label.setAttribute("y", (sy + ty) / 2 - 5);
-      label.setAttribute("class", "link-label");
-      label.textContent = l.target.edge;
-      g.appendChild(label);
+  containerEl.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(ignoreSelector)) return;
+    containerEl.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    movedDistance = 0;
+
+    if (pointers.size === 1) {
+      lastCenter = { x: e.clientX, y: e.clientY };
+      lastDist = null;
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      lastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
     }
   });
 
-  nodes.forEach(n => {
-    const ng = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    ng.setAttribute("class", "node-group");
-    ng.setAttribute("transform", `translate(${n.x}, ${n.y})`);
-    ng.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleNode(n);
-    });
+  containerEl.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    movedDistance += Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    const hasCollapsedKids = Boolean(n._children && n._children.length > 0);
-    const hasAnyKids = Boolean((n.children && n.children.length > 0) || hasCollapsedKids);
-    const color = ERA_COLORS[n.era] || "#5b8def";
+    const t = getTransform();
+    const rect = containerEl.getBoundingClientRect();
 
-    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("r", n.depth === 0 ? 10 : 8.5);
-    circle.setAttribute("class", "node-circle");
-    circle.setAttribute("stroke", color);
-    circle.setAttribute("fill", hasCollapsedKids ? color : "#ffffff");
-    ng.appendChild(circle);
+    if (pointers.size === 1 && lastCenter) {
+      const dx = e.clientX - lastCenter.x;
+      const dy = e.clientY - lastCenter.y;
+      setTransform({ x: t.x + dx, y: t.y + dy, k: t.k });
+      lastCenter = { x: e.clientX, y: e.clientY });
+      applyTransformFn();
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const newCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
 
-    if (hasCollapsedKids) {
-      const plus = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      plus.setAttribute("class", "node-plus");
-      plus.textContent = "+";
-      ng.appendChild(plus);
+      if (lastDist && lastCenter && newDist > 10) {
+        const scaleFactor = newDist / lastDist;
+        const newK = Math.min(maxK, Math.max(minK, t.k * scaleFactor));
+        const cx = newCenter.x - rect.left;
+        const cy = newCenter.y - rect.top;
+        const dx = newCenter.x - lastCenter.x;
+        const dy = newCenter.y - lastCenter.y;
+
+        const newX = cx - (cx - t.x) * (newK / t.k) + dx;
+        const newY = cy - (cy - t.y) * (newK / t.k) + dy;
+        setTransform({ x: newX, y: newY, k: newK });
+        applyTransformFn();
+      }
+      lastCenter = newCenter;
+      lastDist = newDist;
     }
-
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    const isLeaf = !hasAnyKids;
-    const isMatch = searchTerm && `${n.name} ${n.role || ""} ${n.edge || ""} ${n.desc || ""}`.toLowerCase().includes(searchTerm);
-    text.setAttribute("class", `node-text ${isLeaf ? "leaf-text" : ""} ${isMatch ? "match-text" : ""}`);
-    if (hasAnyKids) {
-      text.setAttribute("x", -15);
-      text.setAttribute("text-anchor", "end");
-    } else {
-      text.setAttribute("x", 15);
-      text.setAttribute("text-anchor", "start");
-    }
-    text.textContent = n.name;
-    ng.appendChild(text);
-
-    g.appendChild(ng);
   });
+
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const rem = Array.from(pointers.values())[0];
+      lastCenter = { x: rem.x, y: rem.y };
+      lastDist = null;
+    } else {
+      lastCenter = null;
+      lastDist = null;
+    }
+  }
+
+  containerEl.addEventListener("pointerup", endPointer);
+  containerEl.addEventListener("pointercancel", endPointer);
+
+  containerEl.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const t = getTransform();
+    const rect = containerEl.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    const newK = Math.min(maxK, Math.max(minK, t.k * factor));
+    setTransform({
+      x: mx - (mx - t.x) * (newK / t.k),
+      y: my - (my - t.y) * (newK / t.k),
+      k: newK
+    });
+    applyTransformFn();
+  }, { passive: false });
 }
 
-const wrap = document.getElementById("canvasWrap");
-wrap.addEventListener("mousedown", (e) => {
-  if (e.target.closest(".node-group") || e.target.closest(".zoom-controls")) return;
-  isDragging = true;
-  dragStart = { x: e.clientX - transform.x, y: e.clientY - transform.y };
-});
-window.addEventListener("mousemove", (e) => {
-  if (!isDragging) return;
-  transform.x = e.clientX - dragStart.x;
-  transform.y = e.clientY - dragStart.y;
-  const vp = document.getElementById("viewport");
-  if (vp) vp.setAttribute("transform", `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
-});
-window.addEventListener("mouseup", () => { isDragging = false; });
+// Attach touch/mouse pan & pinch-zoom to Mindmap
+const treeWrap = document.getElementById("canvasWrap");
+attachPanZoom(
+  treeWrap,
+  () => transform,
+  (nt) => { transform = nt; },
+  () => {
+    const vp = document.getElementById("viewport");
+    if (vp) vp.setAttribute("transform", `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
+  },
+  0.25, 2.8,
+  ".node-group, .zoom-controls"
+);
 
-wrap.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  const rect = wrap.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-  const newK = Math.min(2.5, Math.max(0.25, transform.k * factor));
-  transform.x = mx - (mx - transform.x) * (newK / transform.k);
-  transform.y = my - (my - transform.y) * (newK / transform.k);
-  transform.k = newK;
-  const vp = document.getElementById("viewport");
-  if (vp) vp.setAttribute("transform", `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
-}, { passive: false });
+// Attach touch/mouse pan & pinch-zoom to Historical Map
+const mapPanEl = document.getElementById("mapPanWrap");
+attachPanZoom(
+  mapPanEl,
+  () => mapTransform,
+  (nt) => { mapTransform = nt; },
+  () => {
+    const vp = document.getElementById("geoViewport");
+    if (vp) vp.setAttribute("transform", `translate(${mapTransform.x}, ${mapTransform.y}) scale(${mapTransform.k})`);
+  },
+  0.65, 3.8,
+  ".city-marker, .battle-callout, .prov-shape"
+);
 
 function zoomBy(factor) {
-  const rect = wrap.getBoundingClientRect();
+  const rect = treeWrap.getBoundingClientRect();
   const cx = rect.width / 2;
   const cy = rect.height / 2;
-  const newK = Math.min(2.5, Math.max(0.25, transform.k * factor));
+  const newK = Math.min(2.8, Math.max(0.25, transform.k * factor));
   transform.x = cx - (cx - transform.x) * (newK / transform.k);
   transform.y = cy - (cy - transform.y) * (newK / transform.k);
   transform.k = newK;
@@ -1956,11 +1622,39 @@ function zoomBy(factor) {
   if (vp) vp.setAttribute("transform", `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
 }
 
+function mapZoomBy(factor) {
+  const rect = mapPanEl.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const newK = Math.min(3.8, Math.max(0.65, mapTransform.k * factor));
+  mapTransform.x = cx - (cx - mapTransform.x) * (newK / mapTransform.k);
+  mapTransform.y = cy - (cy - mapTransform.y) * (newK / mapTransform.k);
+  mapTransform.k = newK;
+  const vp = document.getElementById("geoViewport");
+  if (vp) vp.setAttribute("transform", `translate(${mapTransform.x}, ${mapTransform.y}) scale(${mapTransform.k})`);
+}
+
+function getInitialTreeTransform() {
+  const rect = treeWrap.getBoundingClientRect();
+  const isMobile = window.innerWidth <= 640;
+  const isTablet = window.innerWidth > 640 && window.innerWidth <= 960;
+  return {
+    x: isMobile ? 145 : (isTablet ? 185 : 210),
+    y: rect.height / 2,
+    k: isMobile ? 0.68 : (isTablet ? 0.82 : 0.92)
+  };
+}
+
 function resetView() {
-  const rect = wrap.getBoundingClientRect();
-  transform = { x: 210, y: rect.height / 2, k: 0.92 };
+  transform = getInitialTreeTransform();
   initHierarchy(treeData);
   update();
+}
+
+function resetMapView() {
+  selectedFactionId = null;
+  mapTransform = { x: 0, y: 0, k: 1.0 };
+  renderGeoMap(currentMapEra);
 }
 
 function expandAllNodes() {
@@ -1993,8 +1687,7 @@ function focusEra(eraNum) {
       if (e.children) { e._children = e.children; e.children = null; }
     }
   });
-  const rect = wrap.getBoundingClientRect();
-  transform = { x: 210, y: rect.height / 2, k: 0.88 };
+  transform = getInitialTreeTransform();
   update();
 }
 
@@ -2025,9 +1718,16 @@ function searchNode(q) {
 }
 
 window.addEventListener("load", () => {
-  const rect = wrap.getBoundingClientRect();
-  transform = { x: 210, y: rect.height / 2, k: 0.92 };
+  transform = getInitialTreeTransform();
   update();
+});
+
+window.addEventListener("resize", () => {
+  if (currentMode === "tree") {
+    const rect = treeWrap.getBoundingClientRect();
+    transform.y = rect.height / 2;
+    update();
+  }
 });
 
 if ('serviceWorker' in navigator) {

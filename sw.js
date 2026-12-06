@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samgukji-mindmap-v1';
+const CACHE_NAME = 'samgukji-mindmap-v2';
 const ASSETS = [
   './',
   './index.html',
